@@ -16,7 +16,7 @@ import (
 	"github.com/badukucuk/PacketSail/internal/tlsfrag"
 )
 
-const version = "v0.2.1"
+var version = "dev"
 
 func main() {
 	os.Exit(run())
