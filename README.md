@@ -28,16 +28,68 @@ PacketSail remains experimental. Compatibility may vary depending on the network
 
 ## Requirements
 
-- macOS
-- Go 1.27.3 or later (for building from source)
+- macOS (Apple Silicon or Intel)
+- Go 1.27.3 or later (only when building from source)
 
 ## Installation
+
+### Prebuilt macOS Binaries
+
+Starting with v0.3.0, PacketSail provides prebuilt binaries for Apple Silicon (`arm64`) and Intel (`amd64`) Macs.
+
+Download the appropriate archive and `SHA256SUMS` file from the [GitHub Releases](https://github.com/badukucuk/PacketSail/releases) page.
+
+Verify the downloaded archive in the directory containing the archive and checksum file:
+
+```bash
+shasum -a 256 -c SHA256SUMS
+```
+
+Extract the archive matching your Mac's architecture:
+
+```bash
+tar -xzf packetsail_v0.3.0_darwin_arm64.tar.gz
+```
+
+For Intel Macs, use the `darwin_amd64` archive instead.
+
+Run PacketSail from the extracted directory:
+
+```bash
+cd packetsail_v0.3.0_darwin_arm64
+./packetsail --version
+```
+
+Replace `v0.3.0` with the version you downloaded.
+
+### macOS Security
+
+Prebuilt PacketSail binaries are not currently signed with an Apple Developer ID certificate or notarized by Apple.
+
+macOS Gatekeeper may prevent the application from launching because Apple cannot verify it.
+
+If you downloaded PacketSail from the official GitHub repository, verified the archive checksum, and trust the application:
+
+1. Attempt to launch PacketSail.
+2. Open **System Settings > Privacy & Security**.
+3. Find the security message concerning PacketSail.
+4. Select **Open Anyway**, if available, and confirm.
+
+Do not bypass macOS security warnings that explicitly identify the application as malicious or potentially damaging.
+
+Checksum verification confirms file integrity against the published checksum; it does not establish that software is safe.
+
+### Building from Source
+
+To build PacketSail yourself, install Go 1.27.3 or later:
 
 ```bash
 git clone https://github.com/badukucuk/PacketSail.git
 cd PacketSail
 go build -o bin/packetsail ./cmd/packetsail
 ```
+
+Development builds report `PacketSail dev` unless a version is supplied through build-time linker flags.
 
 ## Usage
 
