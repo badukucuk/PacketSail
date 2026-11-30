@@ -18,7 +18,9 @@ Discord connectivity on macOS is the first implemented and verified use case. Wi
 
 ## Project Status
 
-**v0.2.1 — macOS HTTPS Proxy Compatibility Fix**
+PacketSail is currently in active development and remains experimental.
+
+The latest available version can be found on the [GitHub Releases](https://github.com/badukucuk/PacketSail/releases) page.
 
 PacketSail has successfully enabled Discord desktop connectivity on macOS across multiple tested networks, including messaging, media transfers, and voice communication.
 
