@@ -57,6 +57,16 @@ jobs:
           go-version-file: go.mod
           cache: false
 
+      - name: Check formatting
+        shell: pwsh
+        run: |
+          $unformatted = gofmt -l cmd internal
+
+          if ($unformatted) {
+            $unformatted
+            throw "Go files are not formatted."
+          }
+
       - name: Run Windows tests
         run: go test -count=1 ./...
 
