@@ -1,13 +1,15 @@
 package main
 
-import "fmt"
+import "github.com/badukucuk/PacketSail/internal/windowsproxy"
 
-// Windows system proxy management is not implemented yet.
-// Refuse automatic configuration rather than claiming it succeeded.
+// startSystemProxy starts a recovery-protected Windows proxy session.
+// The HTTP CONNECT listener must already be running.
+// The caller must hold PacketSail's instance lock.
 func startSystemProxy() (func() error, error) {
-	return nil, fmt.Errorf("automatic Windows system proxy configuration is not supported yet; use --no-auto-proxy")
+	return windowsproxy.Start()
 }
 
+// recoverSystemProxy restores the original Windows proxy settings from a previously saved PacketSail recovery snapshot.
 func recoverSystemProxy() error {
-	return fmt.Errorf("Windows system proxy recovery is not supported yet")
+	return windowsproxy.Recover()
 }
