@@ -42,3 +42,36 @@ jobs:
 
       - name: Build PacketSail
         run: go build -o bin/packetsail ./cmd/packetsail
+
+  windows-test:
+    name: Go tests (Windows)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Check formatting
+        shell: pwsh
+        run: |
+          $unformatted = gofmt -l cmd internal
+
+          if ($unformatted) {
+            $unformatted
+            throw "Go files are not formatted."
+          }
+
+      - name: Run Windows tests
+        run: go test -count=1 ./...
+
+      - name: Run go vet
+        run: go vet ./...
+
+      - name: Build PacketSail
+        run: go build -o packetsail.exe ./cmd/packetsail

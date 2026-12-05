@@ -11,7 +11,6 @@ import (
 
 	"github.com/badukucuk/PacketSail/internal/httpproxy"
 	"github.com/badukucuk/PacketSail/internal/instance"
-	"github.com/badukucuk/PacketSail/internal/macosproxy"
 	"github.com/badukucuk/PacketSail/internal/socks5"
 	"github.com/badukucuk/PacketSail/internal/tlsfrag"
 )
@@ -26,8 +25,8 @@ func run() (exitCode int) {
 	showVersion := flag.Bool("version", false, "Print version information")
 	proxy := flag.Bool("proxy", false, "Start the local SOCKS5 proxy")
 	httpProxy := flag.Bool("http-proxy", false, "Start the local HTTP CONNECT proxy")
-	recoverProxy := flag.Bool("recover-proxy", false, "Restore macOS HTTPS proxy settings from a previous PacketSail backup")
-	noAutoProxy := flag.Bool("no-auto-proxy", false, "Do not automatically configure the macOS HTTPS system proxy")
+	recoverProxy := flag.Bool("recover-proxy", false, "Restore system proxy settings from a previous PacketSail backup")
+	noAutoProxy := flag.Bool("no-auto-proxy", false, "Do not automatically configure the system HTTPS proxy")
 	fragment := flag.Bool("fragment", false, "Enable experimental TLS ClientHello fragmentation")
 	debug := flag.Bool("debug", false, "Log HTTP CONNECT connection diagnostics")
 
@@ -112,12 +111,12 @@ func run() (exitCode int) {
 
 	// Recover previous HTTPS proxy settings without starting a proxy server.
 	if *recoverProxy {
-		if err := macosproxy.Recover(); err != nil {
-			fmt.Fprintf(os.Stderr, "Error: recover macOS HTTPS proxy settings: %v\n", err)
+		if err := recoverSystemProxy(); err != nil {
+			fmt.Fprintf(os.Stderr, "Error: recover system proxy settings: %v\n", err)
 			return 1
 		}
 
-		fmt.Println("macOS HTTPS proxy settings restored successfully.")
+		fmt.Println("System proxy settings restored successfully.")
 		return 0
 	}
 
@@ -174,21 +173,19 @@ func run() (exitCode int) {
 		}()
 
 		if !*noAutoProxy {
-			session, err := macosproxy.Start()
+			stopSystemProxy, err := startSystemProxy()
 			if err != nil {
-				fmt.Fprintf(os.Stderr, "Error: automatically configure macOS HTTPS proxy: %v\n", err)
-				fmt.Fprintln(os.Stderr, "Check the macOS HTTPS proxy settings if connectivity is affected.")
+				fmt.Fprintf(os.Stderr, "Error: automatically configure system proxy: %v\n", err)
+				fmt.Fprintln(os.Stderr, "Check the system proxy settings if connectivity is affected.")
 				fmt.Fprintln(os.Stderr, "If a recovery backup remains, stop PacketSail and run --recover-proxy.")
 				fmt.Fprintln(os.Stderr, "Use --no-auto-proxy only when you intend to manage the system proxy manually.")
 				return 1
 			}
 
-			// Go executes defers in reverse order. Restore system settings
-			// while the HTTP CONNECT listener is still available.
+			// Go executes defers in reverse order. Restore system settings while the HTTP CONNECT listener is still available.
 			defer func() {
-				if err := session.Stop(); err != nil {
-					fmt.Fprintf(os.Stderr, "Error: restore macOS HTTPS proxy: %v\n", err)
-
+				if err := stopSystemProxy(); err != nil {
+					fmt.Fprintf(os.Stderr, "Error: restore system proxy: %v\n", err)
 					exitCode = 1
 				}
 			}()
