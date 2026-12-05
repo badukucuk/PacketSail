@@ -130,7 +130,7 @@ func inspectDirectoryACEs(dir string) ([]aceEntry, error) {
 	entries := make([]aceEntry, 0, sizeInfo.AceCount)
 
 	for i := uint32(0); i < sizeInfo.AceCount; i++ {
-		var ace uintptr
+		var ace unsafe.Pointer
 
 		ok, _, callErr := procGetAce.Call(
 			dacl,
@@ -141,11 +141,11 @@ func inspectDirectoryACEs(dir string) ([]aceEntry, error) {
 			return nil, fmt.Errorf("GetAce(%d): %w", i, callErr)
 		}
 
-		if ace == 0 {
+		if ace == nil {
 			return nil, fmt.Errorf("ACE %d is empty", i)
 		}
 
-		header := (*aceHeader)(unsafe.Pointer(ace))
+		header := (*aceHeader)(ace)
 
 		if header.Type != aceTypeAllow &&
 			header.Type != aceTypeDeny {
@@ -161,15 +161,15 @@ func inspectDirectoryACEs(dir string) ([]aceEntry, error) {
 			return nil, fmt.Errorf("ACE %d is too small", i)
 		}
 
-		mask := *(*uint32)(unsafe.Pointer(ace + 4))
-		sid := ace + 8
+		mask := *(*uint32)(unsafe.Add(ace, 4))
+		sid := unsafe.Add(ace, 8)
 
-		valid, _, _ := procIsValidSID.Call(sid)
+		valid, _, _ := procIsValidSID.Call(uintptr(sid))
 		if valid == 0 {
 			return nil, fmt.Errorf("ACE %d has invalid SID", i)
 		}
 
-		sidLength, _, _ := procGetLengthSID.Call(sid)
+		sidLength, _, _ := procGetLengthSID.Call(uintptr(sid))
 
 		if sidLength == 0 ||
 			sidLength > uintptr(header.Size)-8 {
@@ -181,7 +181,7 @@ func inspectDirectoryACEs(dir string) ([]aceEntry, error) {
 		var sidString *uint16
 
 		ok, _, callErr = procConvertSIDToString.Call(
-			sid,
+			uintptr(sid),
 			uintptr(unsafe.Pointer(&sidString)),
 		)
 		if ok == 0 {

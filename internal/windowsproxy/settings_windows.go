@@ -154,17 +154,23 @@ func ReadProxySettings() (ProxySettings, error) {
 		)
 	}
 
-	server, err := readWinINetString(options[1].Value)
+	server, err := readWinINetString(
+		*(**uint16)(unsafe.Pointer(&options[1].Value)),
+	)
 	if err != nil {
 		return ProxySettings{}, fmt.Errorf("read proxy server: %w", err)
 	}
 
-	bypass, err := readWinINetString(options[2].Value)
+	bypass, err := readWinINetString(
+		*(**uint16)(unsafe.Pointer(&options[2].Value)),
+	)
 	if err != nil {
 		return ProxySettings{}, fmt.Errorf("read proxy bypass: %w", err)
 	}
 
-	autoConfigURL, err := readWinINetString(options[3].Value)
+	autoConfigURL, err := readWinINetString(
+		*(**uint16)(unsafe.Pointer(&options[3].Value)),
+	)
 	if err != nil {
 		return ProxySettings{}, fmt.Errorf("read auto-configuration URL: %w", err)
 	}
@@ -181,8 +187,8 @@ func ReadProxySettings() (ProxySettings, error) {
 }
 
 // readWinINetString copies a null-terminated UTF-16 string before the owning Windows allocation is released.
-func readWinINetString(ptr uintptr) (string, error) {
-	if ptr == 0 {
+func readWinINetString(ptr *uint16) (string, error) {
+	if ptr == nil {
 		return "", nil
 	}
 
@@ -191,8 +197,9 @@ func readWinINetString(ptr uintptr) (string, error) {
 	units := make([]uint16, 0, 64)
 
 	for i := 0; i < maxUTF16Units; i++ {
-		value := *(*uint16)(unsafe.Pointer(
-			ptr + uintptr(i)*unsafe.Sizeof(uint16(0)),
+		value := *(*uint16)(unsafe.Add(
+			unsafe.Pointer(ptr),
+			uintptr(i)*unsafe.Sizeof(uint16(0)),
 		))
 
 		if value == 0 {
